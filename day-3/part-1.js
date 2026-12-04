@@ -1,4 +1,35 @@
-const { silverInput } = require('./part-1-input');
+const { part1Input } = require('./part-1-input');
+
+function isTree(input) {
+    return input === '#';
+}
+
+function moveAlongOne(rows, x, y) {
+    x++;
+    if (x >= rows) {
+        x = 0;
+        y++;
+    }
+
+    return [x, y];
+}
+
+function countSquaresAtPosition(grid, rowLength, colLength, x, y) {
+    let squareCount = 0;
+    let size = 1;
+    while ((x + size) < rowLength && (y + size) < colLength) {
+        const potentialTopRight = grid[y][x + size];
+        const potentialBottomRight = grid[y + size][x + size];
+        const potentialBottomLeft = grid[y + size][x];
+
+        if (isTree(potentialTopRight) && isTree(potentialBottomRight) && isTree(potentialBottomLeft)) {
+            //square!
+            squareCount++;
+        }
+        size++;
+    }
+    return squareCount;
+}
 
 function countSquaresInGrid(grid) {
 
@@ -9,56 +40,21 @@ function countSquaresInGrid(grid) {
     const colLength = grid.length;
     const rowLength = grid[0].length;
 
-    function moveAlongOne() {
-        xPointer++;
-        if (xPointer >= rowLength) {
-            xPointer = 0;
-            yPointer++;
-        }
-    }
-
     while (xPointer < rowLength && yPointer < colLength) {
+
+
         const currentPosition = grid[yPointer][xPointer];
 
-        if (currentPosition === "#") {
-            // check for square, search for top right
-            let topRightCornerXPointer = xPointer;
-            let keepSearching = true;
-
-            while (keepSearching) {
-                topRightCornerXPointer++;
-
-                if (topRightCornerXPointer >= rowLength) {
-                    // we're out of bounds, no square
-                    keepSearching = false;
-                    break;
-                }
-
-                const newPosition = grid[yPointer][topRightCornerXPointer];
-                if (newPosition === '#') {
-
-                    const size = topRightCornerXPointer - xPointer;
-
-                    if ((yPointer + size) >= colLength || (xPointer + size) >= rowLength) {
-                        // if either of these would go out of bounds, not a square
-                        break;
-                    }
-
-                    // we have a potential new square
-                    const potentialBottomRight = grid[yPointer + size][xPointer + size];
-                    const potentialBottomLeft = grid[yPointer + size][xPointer];
-
-                    if (potentialBottomRight === '#' && potentialBottomLeft === `#`) {
-                        // square!
-                        squaresCounter++;
-                    }
-                }
-            }
+        if (isTree(currentPosition)) {
+            squaresCounter += countSquaresAtPosition(grid, rowLength, colLength, xPointer, yPointer);
         }
-        moveAlongOne();
+
+        [xPointer, yPointer] = moveAlongOne(rowLength, xPointer, yPointer);
     }
 
     return squaresCounter;
 }
 
-console.log(`squares: ${countSquaresInGrid(silverInput.split("\n"))}`);
+//console.log(`squares: ${countSquaresInGrid(part1Input.split("\n"))}`);
+
+module.exports = { isTree, moveAlongOne, countSquaresAtPosition };
